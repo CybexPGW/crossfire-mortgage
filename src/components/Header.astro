@@ -1,0 +1,208 @@
+---
+import { NAV_LINKS, SITE } from '../data/site';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/+$/, '');
+---
+
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-[0_6px_28px_rgba(15,30,51,0.07)]">
+  <!-- Top Florida Broker Utility Bar -->
+  <div class="bg-navy-950 text-white/90 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 font-bold tracking-wide text-brand-green-bright">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-green-bright"></span>
+          Florida-Wide Mortgage Brokerage
+        </span>
+        <span class="hidden sm:inline text-white/40">|</span>
+        <span class="hidden sm:inline text-white/80">Company NMLS #{SITE.companyNmls}</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a
+          href={SITE.brokerOwner.phoneHref}
+          class="inline-flex items-center gap-1.5 hover:text-brand-green-bright transition-colors font-bold"
+        >
+          <svg class="w-3.5 h-3.5 text-brand-green-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+          </svg>
+          {SITE.brokerOwner.phoneDisplay}
+        </a>
+        <a
+          href={SITE.brokerOwner.emailHref}
+          class="hidden md:inline-flex items-center gap-1.5 hover:text-brand-green-bright transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 text-brand-green-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+          </svg>
+          {SITE.brokerOwner.email}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header Navigation -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between gap-4 py-2.5 lg:py-3">
+      <!-- Desktop Navigation Left -->
+      <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-6 flex-1">
+        {NAV_LINKS.map((link) => {
+          const isActive =
+            link.href === '/'
+              ? normalizedPath === '/'
+              : !link.href.includes('#') && normalizedPath === link.href;
+          return (
+            <a
+              href={link.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'text-sm font-bold tracking-wide transition-colors py-1 relative',
+                isActive
+                  ? 'text-navy-900 after:content-[""] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-0.5 after:bg-brand-green'
+                  : 'text-ink/80 hover:text-navy-900',
+              ]}
+            >
+              {link.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <!-- Centered Brand Logo on Desktop / Left on Mobile -->
+      <a
+        href="/"
+        class="shrink-0 flex items-center group"
+        aria-label={`${SITE.companyName} - Home`}
+      >
+        <img
+          src="/images/crossfire-logo.png"
+          alt={SITE.companyName}
+          width="195"
+          height="130"
+          class="h-16 sm:h-20 lg:h-24 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+        />
+      </a>
+
+      <!-- Right CTA & Mobile Menu Toggle -->
+      <div class="flex items-center justify-end gap-3 lg:flex-1">
+        <a
+          href="/contact"
+          class="hidden xl:inline-flex items-center text-sm font-bold text-navy-800 hover:text-brand-green-dark transition-colors px-3 py-2"
+        >
+          Get Pre-Qualified
+        </a>
+        <a
+          href={SITE.applyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-full bg-navy-800 hover:bg-navy-950 text-white text-sm font-bold px-5 sm:px-7 py-2.5 sm:py-3 shadow-sm hover:shadow-md transition-all"
+        >
+          Apply Now
+          <svg class="w-4 h-4 text-brand-green-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          id="mobile-menu-toggle"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="Toggle navigation menu"
+          class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-full text-navy-900 hover:bg-stone-100 border border-stone-200 transition-colors"
+        >
+          <svg id="menu-icon-open" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature Crossfire Green Bottom Accent Stripe -->
+  <div class="h-1 w-full crossfire-accent-rule" aria-hidden="true"></div>
+
+  <!-- Mobile Drawer -->
+  <div
+    id="mobile-menu"
+    class="hidden lg:hidden bg-white border-b border-stone-200 shadow-lg"
+  >
+    <nav aria-label="Mobile navigation" class="px-6 py-5 space-y-2">
+      {NAV_LINKS.map((link) => {
+        const isActive =
+          link.href === '/'
+            ? normalizedPath === '/'
+            : !link.href.includes('#') && normalizedPath === link.href;
+        return (
+          <a
+            href={link.href}
+            class:list={[
+              'block px-4 py-3 rounded-xl text-base font-bold transition-colors mobile-nav-link',
+              isActive
+                ? 'bg-navy-100 text-navy-900 border-l-4 border-brand-green'
+                : 'text-ink hover:bg-stone-100',
+            ]}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+      <div class="pt-4 mt-4 border-t border-stone-200 space-y-3">
+        <a
+          href={SITE.applyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-center gap-2 w-full rounded-full bg-navy-800 hover:bg-navy-950 text-white font-bold py-3.5 px-6 transition-colors"
+        >
+          Apply Now
+          <svg class="w-4 h-4 text-brand-green-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-muted pt-1">
+          <a href={SITE.brokerOwner.phoneHref} class="font-bold text-navy-900 hover:text-brand-green-dark">
+            Call: {SITE.brokerOwner.phoneDisplay}
+          </a>
+          <a href={SITE.brokerOwner.emailHref} class="text-navy-800 hover:text-brand-green-dark">
+            {SITE.brokerOwner.email}
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  if (toggleBtn && mobileMenu && iconOpen && iconClose) {
+    const setOpen = (open: boolean) => {
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      mobileMenu.classList.toggle('hidden', !open);
+      iconOpen.classList.toggle('hidden', open);
+      iconClose.classList.toggle('hidden', !open);
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      setOpen(!isExpanded);
+    });
+
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+  }
+</script>

@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "@fontsource/libre-baskerville/400.css";
+@import "@fontsource/libre-baskerville/400-italic.css";
+@import "@fontsource/libre-baskerville/700.css";
+@import "@fontsource/almarai/400.css";
+@import "@fontsource/almarai/700.css";
+
+@theme {
+  --font-serif: "Libre Baskerville", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Almarai", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-navy-950: #0f1e33;
+  --color-navy-900: #1a3150;
+  --color-navy-800: #21354c;
+  --color-navy-700: #2c4666;
+  --color-navy-100: #e7edf4;
+
+  --color-silver-500: #6b7684;
+  --color-silver-400: #8c959f;
+
+  --color-brand-green: #4ea82a;
+  --color-brand-green-dark: #3b861e;
+  --color-brand-green-bright: #34d32e;
+  --color-brand-green-soft: #eef8e9;
+
+  --color-stone-50: #fafaf7;
+  --color-stone-100: #f2f3ee;
+  --color-stone-200: #e3e5df;
+  --color-stone-300: #d1d4cc;
+
+  --color-ink: #141d28;
+  --color-muted: #4b5563;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-stone-50);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-brand-green);
+    outline-offset: 2px;
+  }
+}
+
+.crossfire-accent-rule {
+  background: linear-gradient(90deg, #1a3150 0%, #4ea82a 30%, #34d32e 50%, #4ea82a 70%, #1a3150 100%);
+}
+
+/* Custom range slider styling for the Mortgage Calculator */
+input[type="range"].cf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #d9dfd4;
+  outline: none;
+}
+
+input[type="range"].cf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #21354c;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 30, 51, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"].cf-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: #4ea82a;
+}
+
+input[type="range"].cf-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #21354c;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 30, 51, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}

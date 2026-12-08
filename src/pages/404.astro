@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title={`Page Not Found — ${SITE.companyName}`}
+  description="The page you are looking for could not be found."
+>
+  <section class="py-24 sm:py-32 bg-stone-50">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center space-y-6">
+      <p class="text-xs font-bold uppercase tracking-widest text-brand-green-dark">404 Error</p>
+      <h1 class="text-4xl sm:text-5xl font-serif text-navy-950">Page Not Found</h1>
+      <p class="text-base text-muted leading-relaxed">
+        We couldn&rsquo;t find the page you were looking for. Explore our Florida loan options, return home, or reach out to {SITE.brokerOwner.name} directly at{' '}
+        <a href={SITE.brokerOwner.phoneHref} class="font-bold text-navy-900 underline decoration-brand-green underline-offset-4">
+          {SITE.brokerOwner.phoneDisplay}
+        </a>.
+      </p>
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a
+          href="/"
+          class="w-full sm:w-auto rounded-full bg-navy-800 hover:bg-navy-950 text-white font-bold px-8 py-3.5 transition-colors"
+        >
+          Back to Home
+        </a>
+        <a
+          href="/contact"
+          class="w-full sm:w-auto rounded-full bg-white hover:bg-stone-100 text-navy-900 border border-stone-300 font-bold px-8 py-3.5 transition-colors"
+        >
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LOAN_OPTIONS, SITE } from '../data/site';
+
+const categories = [
+  { id: 'all', label: 'All Loan Options' },
+  { id: 'purchase', label: 'Home Purchase' },
+  { id: 'government', label: 'Government-Backed' },
+  { id: 'specialty', label: 'Specialty & Investor' },
+  { id: 'refinance', label: 'Refinance & Build' },
+] as const;
+---
+
+<BaseLayout
+  title={`Loan Options — ${SITE.companyName}`}
+  description="Explore Florida mortgage loan options from Crossfire Mortgage Group LLC: Down Payment Assistance, Manufactured Homes (including Single-Wides), FHA, VA, USDA, Conventional, DSCR, Bank Statement, Non-QM, Construction, and Refinancing."
+>
+  <!-- Page Header -->
+  <section class="bg-gradient-to-b from-stone-200/75 to-stone-50 border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center space-y-5">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-stone-300 text-xs font-bold uppercase tracking-widest text-navy-900">
+        Florida-Wide Mortgage Brokerage
+      </span>
+      <h1 class="text-4xl sm:text-5xl text-navy-950 font-serif">
+        More Options. Personal Service.
+      </h1>
+      <p class="text-base sm:text-lg text-muted max-w-3xl mx-auto leading-relaxed">
+        Every borrower and every homebuying journey is different. That&rsquo;s why we take the time to understand your goals and explore financing options that fit your individual situation.
+      </p>
+
+      <!-- Filter Pills -->
+      <div class="pt-4 flex flex-wrap items-center justify-center gap-2.5" role="group" aria-label="Filter loan programs by category">
+        {categories.map((cat) => (
+          <button
+            type="button"
+            data-filter={cat.id}
+            class:list={[
+              'loan-filter-btn px-5 py-2.5 rounded-full text-sm font-bold border transition-all cursor-pointer',
+              cat.id === 'all'
+                ? 'bg-navy-800 text-white border-navy-800 shadow-sm'
+                : 'bg-white text-navy-900 border-stone-300 hover:border-navy-800',
+            ]}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Loan Program Cards -->
+  <section class="py-16 sm:py-20 bg-stone-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="loan-grid" class="grid grid-cols-1 md:grid-cols-2 gap-7">
+        {LOAN_OPTIONS.map((option) => (
+          <article
+            id={option.id}
+            data-category={option.category}
+            class="loan-card bg-white rounded-3xl p-7 sm:p-8 border border-stone-200 shadow-xs hover:shadow-md transition-all scroll-mt-32 flex flex-col justify-between"
+          >
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-navy-800 bg-navy-100 px-3 py-1 rounded-full">
+                  {option.categoryLabel}
+                </span>
+                {option.badge && (
+                  <span class="text-xs font-bold text-brand-green-dark bg-brand-green-soft px-3 py-1 rounded-full">
+                    {option.badge}
+                  </span>
+                )}
+              </div>
+
+              <h2 class="text-2xl font-serif text-navy-950 leading-snug">
+                {option.title}
+              </h2>
+
+              <p class="text-base text-muted leading-relaxed">
+                {option.summary}
+              </p>
+
+              <ul class="space-y-2 pt-2">
+                {option.highlights.map((item) => (
+                  <li class="flex items-start gap-2.5 text-sm text-ink/90">
+                    <svg class="w-4 h-4 text-brand-green mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="pt-6 mt-6 border-t border-stone-100 flex flex-wrap items-center gap-3">
+              <a
+                href={SITE.applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-full bg-navy-800 hover:bg-navy-950 text-white text-sm font-bold px-6 py-2.5 transition-colors"
+              >
+                Apply Now
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a
+                href={`/contact?loan=${encodeURIComponent(option.title)}`}
+                class="inline-flex items-center rounded-full bg-stone-100 hover:bg-brand-green-soft text-navy-900 text-sm font-bold px-5 py-2.5 border border-stone-200 transition-colors"
+              >
+                Ask About This Option
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Band -->
+  <section class="bg-navy-950 text-white">
+    <div class="h-1 w-full crossfire-accent-rule" aria-hidden="true"></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5">
+      <h2 class="text-3xl font-serif">Not Sure Which Mortgage Program Fits Best?</h2>
+      <p class="text-white/80 text-base leading-relaxed">
+        You don&rsquo;t have to figure it out alone. Connect with{' '}
+        <strong class="text-white">{SITE.brokerOwner.name}</strong> ({SITE.brokerOwner.role}, NMLS #{SITE.brokerOwner.nmls}) to compare your Florida loan options side by side.
+      </p>
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a
+          href="/contact"
+          class="w-full sm:w-auto rounded-full bg-brand-green hover:bg-brand-green-dark text-white font-bold px-8 py-3.5 transition-colors"
+        >
+          Contact Us
+        </a>
+        <a
+          href={SITE.brokerOwner.phoneHref}
+          class="w-full sm:w-auto rounded-full bg-white/10 hover:bg-white/20 text-white font-bold px-8 py-3.5 border border-white/20 transition-colors"
+        >
+          Call {SITE.brokerOwner.phoneDisplay}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.loan-filter-btn');
+  const cards = document.querySelectorAll<HTMLElement>('.loan-card');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.filter ?? 'all';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-navy-800', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-navy-800', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('bg-white', !active);
+        b.classList.toggle('text-navy-900', !active);
+        b.classList.toggle('border-stone-300', !active);
+      });
+
+      cards.forEach((card) => {
+        const matches = selected === 'all' || card.dataset.category === selected;
+        card.classList.toggle('hidden', !matches);
+      });
+    });
+  });
+</script>

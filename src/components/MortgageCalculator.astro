@@ -1,0 +1,423 @@
+---
+import { SITE } from '../data/site';
+---
+
+<section id="calculator" class="py-20 sm:py-24 bg-white border-y border-stone-200 scroll-mt-28">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto text-center space-y-4 mb-12">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-green-soft text-brand-green-dark text-xs font-bold uppercase tracking-widest">
+        Florida Payment Estimator
+      </span>
+      <h2 class="text-3xl sm:text-4xl text-navy-950 font-serif">
+        Estimate Your Monthly Mortgage Payment
+      </h2>
+      <p class="text-base text-muted leading-relaxed">
+        Explore how home price, down payment, interest rate, and loan term affect your estimated monthly payment before you apply.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Calculator Controls -->
+      <div class="lg:col-span-7 bg-stone-50 rounded-3xl p-6 sm:p-8 border border-stone-200 space-y-6">
+        <!-- Home Price -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-4">
+            <label for="calc-price" class="text-sm font-bold text-navy-900">Home Price</label>
+            <div class="relative w-40">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted font-bold">$</span>
+              <input
+                id="calc-price"
+                type="number"
+                min="50000"
+                max="3000000"
+                step="5000"
+                value="350000"
+                class="w-full pl-8 pr-3 py-2 rounded-full bg-white border border-stone-300 text-right font-bold text-navy-950 text-sm"
+              />
+            </div>
+          </div>
+          <input
+            id="calc-price-range"
+            type="range"
+            min="50000"
+            max="1500000"
+            step="5000"
+            value="350000"
+            aria-label="Home Price Slider"
+            class="cf-slider"
+          />
+          <div class="flex justify-between text-xs text-muted">
+            <span>$50k</span>
+            <span>$500k</span>
+            <span>$1M</span>
+            <span>$1.5M+</span>
+          </div>
+        </div>
+
+        <!-- Down Payment -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-4">
+            <label for="calc-down-pct" class="text-sm font-bold text-navy-900">
+              Down Payment
+              <span id="calc-down-dollars-label" class="ml-2 text-xs font-normal text-muted">($35,000)</span>
+            </label>
+            <div class="relative w-32">
+              <input
+                id="calc-down-pct"
+                type="number"
+                min="0"
+                max="80"
+                step="0.5"
+                value="10"
+                class="w-full pl-3 pr-8 py-2 rounded-full bg-white border border-stone-300 text-right font-bold text-navy-950 text-sm"
+              />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted font-bold">%</span>
+            </div>
+          </div>
+          <input
+            id="calc-down-range"
+            type="range"
+            min="0"
+            max="50"
+            step="0.5"
+            value="10"
+            aria-label="Down Payment Percentage Slider"
+            class="cf-slider"
+          />
+          <div class="flex flex-wrap gap-2 pt-1">
+            {[0, 3.5, 5, 10, 20].map((pct) => (
+              <button
+                type="button"
+                data-down-preset={pct}
+                class="down-preset-btn px-3 py-1 rounded-full text-xs font-bold border border-stone-300 bg-white text-navy-900 hover:border-brand-green hover:bg-brand-green-soft transition-colors cursor-pointer"
+              >
+                {pct}%{pct === 0 ? ' (VA/USDA)' : pct === 3.5 ? ' (FHA)' : ''}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Rate & Term Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="calc-rate" class="block text-sm font-bold text-navy-900">
+              Estimated Interest Rate
+            </label>
+            <div class="relative">
+              <input
+                id="calc-rate"
+                type="number"
+                min="1"
+                max="15"
+                step="0.125"
+                value="6.5"
+                class="w-full pl-4 pr-9 py-2.5 rounded-full bg-white border border-stone-300 font-bold text-navy-950 text-sm"
+              />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-bold">%</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-sm font-bold text-navy-900">Loan Term</span>
+            <div class="grid grid-cols-3 gap-2" role="group" aria-label="Loan term in years">
+              {[30, 20, 15].map((years) => (
+                <button
+                  type="button"
+                  data-term-years={years}
+                  class:list={[
+                    'term-btn py-2.5 rounded-full text-sm font-bold border transition-all cursor-pointer',
+                    years === 30
+                      ? 'bg-navy-800 text-white border-navy-800 shadow-sm'
+                      : 'bg-white text-navy-900 border-stone-300 hover:border-navy-800',
+                  ]}
+                >
+                  {years} yr
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <!-- Escrow / Monthly Costs Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-stone-200">
+          <div class="space-y-1.5">
+            <label for="calc-tax" class="block text-xs font-bold text-navy-900 uppercase tracking-wide">
+              Est. Monthly Tax
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-sm">$</span>
+              <input
+                id="calc-tax"
+                type="number"
+                min="0"
+                max="5000"
+                step="25"
+                value="320"
+                class="w-full pl-7 pr-3 py-2 rounded-full bg-white border border-stone-300 text-sm font-bold text-navy-950"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="calc-ins" class="block text-xs font-bold text-navy-900 uppercase tracking-wide">
+              Home Insurance
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-sm">$</span>
+              <input
+                id="calc-ins"
+                type="number"
+                min="0"
+                max="3000"
+                step="25"
+                value="250"
+                class="w-full pl-7 pr-3 py-2 rounded-full bg-white border border-stone-300 text-sm font-bold text-navy-950"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="calc-hoa" class="block text-xs font-bold text-navy-900 uppercase tracking-wide">
+              Monthly HOA
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-sm">$</span>
+              <input
+                id="calc-hoa"
+                type="number"
+                min="0"
+                max="3000"
+                step="25"
+                value="0"
+                class="w-full pl-7 pr-3 py-2 rounded-full bg-white border border-stone-300 text-sm font-bold text-navy-950"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Summary Card -->
+      <div class="lg:col-span-5 bg-navy-950 text-white rounded-3xl p-7 sm:p-9 shadow-xl relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1.5 crossfire-accent-rule" aria-hidden="true"></div>
+
+        <div class="space-y-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-green-bright">
+              Estimated Monthly Payment
+            </p>
+            <p
+              id="calc-total-monthly"
+              class="mt-2 text-4xl sm:text-5xl font-serif font-bold tracking-tight text-white"
+            >
+              $2,561
+            </p>
+            <p class="mt-1.5 text-sm text-white/70">
+              Loan amount: <strong id="calc-loan-amount" class="text-white">$315,000</strong>
+              <span class="mx-1.5 text-white/30">•</span>
+              <span id="calc-term-summary">30-year fixed</span>
+            </p>
+          </div>
+
+          <!-- Visual Breakdown Bar -->
+          <div class="space-y-2">
+            <div class="h-3 w-full rounded-full bg-white/10 overflow-hidden flex">
+              <div id="bar-pi" class="bg-brand-green-bright h-full transition-all duration-300" style="width: 78%"></div>
+              <div id="bar-tax" class="bg-sky-400 h-full transition-all duration-300" style="width: 12%"></div>
+              <div id="bar-ins" class="bg-amber-300 h-full transition-all duration-300" style="width: 10%"></div>
+              <div id="bar-hoa" class="bg-slate-400 h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Itemized Breakdown -->
+          <dl class="space-y-3 text-sm pt-1 border-t border-white/10">
+            <div class="flex items-center justify-between pt-2">
+              <dt class="flex items-center gap-2.5 text-white/80">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-green-bright"></span>
+                Principal &amp; Interest
+              </dt>
+              <dd id="calc-pi" class="font-bold text-white">$1,991</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="flex items-center gap-2.5 text-white/80">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                Property Taxes
+              </dt>
+              <dd id="calc-tax-out" class="font-bold text-white">$320</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="flex items-center gap-2.5 text-white/80">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                Homeowners Insurance
+              </dt>
+              <dd id="calc-ins-out" class="font-bold text-white">$250</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="flex items-center gap-2.5 text-white/80">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                HOA Dues
+              </dt>
+              <dd id="calc-hoa-out" class="font-bold text-white">$0</dd>
+            </div>
+          </dl>
+
+          <!-- CTAs -->
+          <div class="pt-3 space-y-3">
+            <a
+              href={SITE.applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-2 w-full rounded-full bg-brand-green hover:bg-brand-green-dark text-white font-bold py-3.5 px-6 shadow-md transition-colors"
+            >
+              Start Your Pre-Qualification
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+            <a
+              href="/contact"
+              class="flex items-center justify-center w-full rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold py-3 px-6 transition-colors"
+            >
+              Ask Meaghan for Personalized Numbers
+            </a>
+          </div>
+
+          <p class="text-[11px] leading-relaxed text-white/60">
+            For illustrative purposes only. Estimates exclude mortgage insurance (PMI/MIP), closing costs, and lender fees, and do not constitute an offer, rate lock, or loan commitment.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const priceInput = document.getElementById('calc-price') as HTMLInputElement | null;
+  const priceRange = document.getElementById('calc-price-range') as HTMLInputElement | null;
+  const downPctInput = document.getElementById('calc-down-pct') as HTMLInputElement | null;
+  const downRange = document.getElementById('calc-down-range') as HTMLInputElement | null;
+  const downDollarsLabel = document.getElementById('calc-down-dollars-label');
+  const rateInput = document.getElementById('calc-rate') as HTMLInputElement | null;
+  const taxInput = document.getElementById('calc-tax') as HTMLInputElement | null;
+  const insInput = document.getElementById('calc-ins') as HTMLInputElement | null;
+  const hoaInput = document.getElementById('calc-hoa') as HTMLInputElement | null;
+
+  const totalOut = document.getElementById('calc-total-monthly');
+  const loanOut = document.getElementById('calc-loan-amount');
+  const termSummary = document.getElementById('calc-term-summary');
+  const piOut = document.getElementById('calc-pi');
+  const taxOut = document.getElementById('calc-tax-out');
+  const insOut = document.getElementById('calc-ins-out');
+  const hoaOut = document.getElementById('calc-hoa-out');
+
+  const barPi = document.getElementById('bar-pi');
+  const barTax = document.getElementById('bar-tax');
+  const barIns = document.getElementById('bar-ins');
+  const barHoa = document.getElementById('bar-hoa');
+
+  const termButtons = document.querySelectorAll<HTMLButtonElement>('.term-btn');
+  const downPresetButtons = document.querySelectorAll<HTMLButtonElement>('.down-preset-btn');
+
+  let termYears = 30;
+
+  const fmtCurrency = (val: number) =>
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    }).format(Math.max(0, Math.round(val)));
+
+  function calculate() {
+    if (!priceInput || !downPctInput || !rateInput || !taxInput || !insInput || !hoaInput) return;
+
+    const price = Math.max(0, Number(priceInput.value) || 0);
+    const downPct = Math.min(100, Math.max(0, Number(downPctInput.value) || 0));
+    const downDollars = price * (downPct / 100);
+    const loanAmount = Math.max(0, price - downDollars);
+    const annualRate = Math.max(0, Number(rateInput.value) || 0);
+    const monthlyTax = Math.max(0, Number(taxInput.value) || 0);
+    const monthlyIns = Math.max(0, Number(insInput.value) || 0);
+    const monthlyHoa = Math.max(0, Number(hoaInput.value) || 0);
+
+    const n = termYears * 12;
+    const r = annualRate / 100 / 12;
+
+    let monthlyPI = 0;
+    if (loanAmount > 0) {
+      if (r === 0) {
+        monthlyPI = loanAmount / n;
+      } else {
+        const factor = Math.pow(1 + r, n);
+        monthlyPI = (loanAmount * (r * factor)) / (factor - 1);
+      }
+    }
+
+    const total = monthlyPI + monthlyTax + monthlyIns + monthlyHoa;
+
+    if (downDollarsLabel) downDollarsLabel.textContent = `(${fmtCurrency(downDollars)})`;
+    if (totalOut) totalOut.textContent = fmtCurrency(total);
+    if (loanOut) loanOut.textContent = fmtCurrency(loanAmount);
+    if (termSummary) termSummary.textContent = `${termYears}-year fixed`;
+    if (piOut) piOut.textContent = fmtCurrency(monthlyPI);
+    if (taxOut) taxOut.textContent = fmtCurrency(monthlyTax);
+    if (insOut) insOut.textContent = fmtCurrency(monthlyIns);
+    if (hoaOut) hoaOut.textContent = fmtCurrency(monthlyHoa);
+
+    const denom = total > 0 ? total : 1;
+    if (barPi) barPi.style.width = `${(monthlyPI / denom) * 100}%`;
+    if (barTax) barTax.style.width = `${(monthlyTax / denom) * 100}%`;
+    if (barIns) barIns.style.width = `${(monthlyIns / denom) * 100}%`;
+    if (barHoa) barHoa.style.width = `${(monthlyHoa / denom) * 100}%`;
+  }
+
+  priceInput?.addEventListener('input', () => {
+    if (priceRange) priceRange.value = String(Math.min(1500000, Number(priceInput.value) || 50000));
+    calculate();
+  });
+
+  priceRange?.addEventListener('input', () => {
+    if (priceInput) priceInput.value = priceRange.value;
+    calculate();
+  });
+
+  downPctInput?.addEventListener('input', () => {
+    if (downRange) downRange.value = String(Math.min(50, Number(downPctInput.value) || 0));
+    calculate();
+  });
+
+  downRange?.addEventListener('input', () => {
+    if (downPctInput) downPctInput.value = downRange.value;
+    calculate();
+  });
+
+  [rateInput, taxInput, insInput, hoaInput].forEach((el) => {
+    el?.addEventListener('input', calculate);
+  });
+
+  termButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      termYears = Number(btn.dataset.termYears) || 30;
+      termButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-navy-800', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-navy-800', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('bg-white', !active);
+        b.classList.toggle('text-navy-900', !active);
+        b.classList.toggle('border-stone-300', !active);
+      });
+      calculate();
+    });
+  });
+
+  downPresetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pct = btn.dataset.downPreset ?? '10';
+      if (downPctInput) downPctInput.value = pct;
+      if (downRange) downRange.value = pct;
+      calculate();
+    });
+  });
+
+  calculate();
+</script>
