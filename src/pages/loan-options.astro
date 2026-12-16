@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { LOAN_OPTIONS, SITE } from '../data/site';
+import { ADDITIONAL_MORTGAGE_SERVICES, LOAN_OPTIONS, SITE } from '../data/site';
+import { buildBreadcrumbSchema, SCHEMA_IDS } from '../utils/schema';
 
 const categories = [
   { id: 'all', label: 'All Loan Options' },
@@ -9,11 +10,46 @@ const categories = [
   { id: 'specialty', label: 'Specialty & Investor' },
   { id: 'refinance', label: 'Refinance & Build' },
 ] as const;
+
+const loanOptionsStructuredData = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `${SITE.url}/loan-options#webpage`,
+    url: `${SITE.url}/loan-options`,
+    name: `Loan Options — ${SITE.companyName}`,
+    isPartOf: { '@id': SCHEMA_IDS.website },
+    about: { '@id': SCHEMA_IDS.organization },
+    inLanguage: 'en-US',
+    mainEntity: {
+      '@type': 'ItemList',
+      name: 'Florida Mortgage Loan Programs',
+      numberOfItems: LOAN_OPTIONS.length,
+      itemListElement: LOAN_OPTIONS.map((option, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'LoanOrCredit',
+          name: option.title,
+          description: option.summary,
+          url: `${SITE.url}/loan-options#${option.id}`,
+          provider: { '@id': SCHEMA_IDS.organization },
+        },
+      })),
+    },
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Loan Options', path: '/loan-options' },
+  ]),
+];
 ---
 
 <BaseLayout
   title={`Loan Options — ${SITE.companyName}`}
   description="Explore Florida mortgage loan options from Crossfire Mortgage Group LLC: Down Payment Assistance, Manufactured Homes (including Single-Wides), FHA, VA, USDA, Conventional, DSCR, Bank Statement, Non-QM, Construction, and Refinancing."
+  ogImage="/images/og/loan-options.png"
+  ogImageAlt="Crossfire Mortgage Group LLC — 12 Florida Mortgage Loan Programs"
+  extraStructuredData={loanOptionsStructuredData}
 >
   <!-- Page Header -->
   <section class="bg-gradient-to-b from-stone-200/75 to-stone-50 border-b border-stone-200">
@@ -108,6 +144,34 @@ const categories = [
               </a>
             </div>
           </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Additional Mortgage Services -->
+  <section class="py-16 bg-white border-t border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center space-y-3 mb-10">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-green-soft text-brand-green-dark text-xs font-bold uppercase tracking-widest">
+          Full-Service Guidance
+        </span>
+        <h2 class="text-3xl font-serif text-navy-950">
+          Additional Mortgage Services
+        </h2>
+        <p class="text-base text-muted leading-relaxed">
+          Beyond loan programs, Crossfire Mortgage Group guides you through strategy, comparisons, and homeownership education from start to closing.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {ADDITIONAL_MORTGAGE_SERVICES.map((service) => (
+          <div class="flex items-center gap-3 rounded-2xl bg-stone-50 border border-stone-200 px-5 py-4">
+            <svg class="w-5 h-5 text-brand-green shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span class="text-sm font-bold text-navy-950">{service}</span>
+          </div>
         ))}
       </div>
     </div>

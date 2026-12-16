@@ -1,11 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../data/site';
+import { buildBreadcrumbSchema, SCHEMA_IDS } from '../utils/schema';
+
+const disclaimersStructuredData = [
+  {
+    '@type': 'WebPage',
+    '@id': `${SITE.url}/disclaimers#webpage`,
+    url: `${SITE.url}/disclaimers`,
+    name: `Disclaimers — ${SITE.companyName}`,
+    isPartOf: { '@id': SCHEMA_IDS.website },
+    about: { '@id': SCHEMA_IDS.organization },
+    inLanguage: 'en-US',
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Disclaimers', path: '/disclaimers' },
+  ]),
+];
 ---
 
 <BaseLayout
   title={`Disclaimers — ${SITE.companyName}`}
   description="Legal Disclaimer, Privacy Policy, Accessibility Statement, and Equal Housing Opportunity Lender disclosures for Crossfire Mortgage Group LLC (Company NMLS #2898583)."
+  ogImage="/images/og/disclaimers.png"
+  ogImageAlt="Disclaimers and Licensing — Crossfire Mortgage Group LLC (Company NMLS #2898583)"
+  extraStructuredData={disclaimersStructuredData}
 >
   <section class="bg-gradient-to-b from-stone-200/75 to-stone-50 border-b border-stone-200">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 text-center space-y-4">

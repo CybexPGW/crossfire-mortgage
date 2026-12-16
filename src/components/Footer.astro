@@ -28,6 +28,26 @@ import { NAV_LINKS, SITE } from '../data/site';
             </span>
           ))}
         </div>
+        <div class="flex items-center gap-3 pt-2">
+          <a
+            href={SITE.social.facebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Crossfire Mortgage Group on Facebook"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-navy-800 text-navy-900 hover:text-white border border-stone-300 text-xs font-bold transition-colors"
+          >
+            Facebook
+          </a>
+          <a
+            href={SITE.social.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Crossfire Mortgage Group on Instagram"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-navy-800 text-navy-900 hover:text-white border border-stone-300 text-xs font-bold transition-colors"
+          >
+            Instagram
+          </a>
+        </div>
       </div>
 
       <!-- Quick Links -->
@@ -61,32 +81,37 @@ import { NAV_LINKS, SITE } from '../data/site';
       <!-- Direct Broker Contact -->
       <div class="md:col-span-4 space-y-4">
         <h3 class="text-base font-bold text-navy-900 font-serif">Get in Touch</h3>
-        <div class="bg-white/80 rounded-2xl p-5 border border-stone-300/80 space-y-2 text-sm">
-          <p class="font-bold text-navy-900 text-base">{SITE.companyName}</p>
-          <p class="text-muted">Company NMLS #{SITE.companyNmls}</p>
+        <div class="bg-white/80 rounded-2xl p-5 border border-stone-300/80 space-y-3 text-sm">
+          <div>
+            <p class="font-bold text-navy-900 text-base">{SITE.companyName}</p>
+            <p class="text-muted text-xs">Company NMLS #{SITE.companyNmls} &middot; {SITE.location}</p>
+          </div>
           <div class="pt-2 border-t border-stone-200 space-y-1">
             <p class="font-bold text-ink uppercase tracking-wide text-xs">
               {SITE.brokerOwner.role}: {SITE.brokerOwner.name}
             </p>
             <p class="text-muted text-xs">NMLS #{SITE.brokerOwner.nmls}</p>
-          </div>
-          <div class="pt-2 space-y-1.5">
-            <p>
-              <a
-                href={SITE.brokerOwner.phoneHref}
-                class="inline-flex items-center gap-2 font-bold text-navy-900 hover:text-brand-green-dark transition-colors"
-              >
-                <span aria-hidden="true">&#128222;</span>
+            <p class="text-xs">
+              <a href={SITE.brokerOwner.phoneHref} class="font-bold text-navy-900 hover:text-brand-green-dark">
                 {SITE.brokerOwner.phoneDisplay}
               </a>
-            </p>
-            <p>
-              <a
-                href={SITE.brokerOwner.emailHref}
-                class="inline-flex items-center gap-2 text-navy-800 hover:text-brand-green-dark transition-colors break-all"
-              >
-                <span aria-hidden="true">&#128231;</span>
+              <span class="mx-1.5 text-stone-300">&middot;</span>
+              <a href={SITE.brokerOwner.emailHref} class="text-navy-800 hover:text-brand-green-dark break-all">
                 {SITE.brokerOwner.email}
+              </a>
+            </p>
+          </div>
+          <div class="pt-2 border-t border-stone-200 space-y-1">
+            <p class="font-bold text-ink uppercase tracking-wide text-xs">
+              {SITE.businessDevelopment.role}: {SITE.businessDevelopment.name}
+            </p>
+            <p class="text-xs">
+              <a href={SITE.businessDevelopment.phoneHref} class="font-bold text-navy-900 hover:text-brand-green-dark">
+                {SITE.businessDevelopment.phoneDisplay}
+              </a>
+              <span class="mx-1.5 text-stone-300">&middot;</span>
+              <a href={SITE.businessDevelopment.emailHref} class="text-navy-800 hover:text-brand-green-dark break-all">
+                {SITE.businessDevelopment.email}
               </a>
             </p>
           </div>

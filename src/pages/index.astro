@@ -1,12 +1,33 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MortgageCalculator from '../components/MortgageCalculator.astro';
-import { LOAN_OPTIONS, SITE } from '../data/site';
+import { HOME_FAQS, LOAN_OPTIONS, SERVICE_MARKETS, SITE, TEAM_MEMBERS } from '../data/site';
+import { estimateReadingTime, formatBlogDate } from '../utils/blog';
+import { buildFaqSchema, SCHEMA_IDS } from '../utils/schema';
+
+const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const homeStructuredData = [
+  {
+    '@type': 'WebPage',
+    '@id': `${SITE.url}/#webpage`,
+    url: `${SITE.url}/`,
+    name: `${SITE.companyName} | Florida Mortgage Brokerage`,
+    isPartOf: { '@id': SCHEMA_IDS.website },
+    about: { '@id': SCHEMA_IDS.organization },
+    inLanguage: 'en-US',
+  },
+  buildFaqSchema(),
+];
 ---
 
 <BaseLayout
   title={`${SITE.companyName} | Florida Mortgage Brokerage`}
   description="Welcome to Crossfire Mortgage Group LLC — a locally owned mortgage brokerage proudly serving homebuyers and homeowners throughout Florida. Company NMLS #2898583."
+  extraStructuredData={homeStructuredData}
 >
   <!-- Hero Section -->
   <section class="relative overflow-hidden bg-gradient-to-b from-stone-200/75 via-stone-100/70 to-stone-50">
@@ -111,24 +132,33 @@ import { LOAN_OPTIONS, SITE } from '../data/site';
             </div>
 
             <div class="p-6 sm:p-7 space-y-5">
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wider text-brand-green-dark">
-                    {SITE.brokerOwner.role}
-                  </p>
-                  <h2 class="text-xl text-navy-950 font-serif mt-0.5">
-                    {SITE.brokerOwner.name}
-                  </h2>
-                  <p class="text-xs text-muted mt-0.5">
-                    NMLS #{SITE.brokerOwner.nmls} &middot; {SITE.companyName}
-                  </p>
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <img
+                    src={SITE.brokerOwner.image}
+                    alt={SITE.brokerOwner.name}
+                    width="64"
+                    height="64"
+                    class="w-14 h-14 rounded-full object-cover object-top ring-2 ring-brand-green/60 shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold uppercase tracking-wider text-brand-green-dark">
+                      {SITE.brokerOwner.role}
+                    </p>
+                    <h2 class="text-xl text-navy-950 font-serif mt-0.5 truncate">
+                      {SITE.brokerOwner.name}
+                    </h2>
+                    <p class="text-xs text-muted mt-0.5">
+                      NMLS #{SITE.brokerOwner.nmls} &middot; {SITE.companyName}
+                    </p>
+                  </div>
                 </div>
                 <img
                   src="/images/equal-housing-logo.webp"
                   alt="Equal Housing Opportunity"
                   width="48"
                   height="48"
-                  class="w-11 h-11 object-contain shrink-0 opacity-90"
+                  class="w-10 h-10 object-contain shrink-0 opacity-90"
                 />
               </div>
 
@@ -233,6 +263,85 @@ import { LOAN_OPTIONS, SITE } from '../data/site';
               </p>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Meet Our Team Spotlight (About Us Preview) -->
+      <div id="about-us" class="mt-20 pt-16 border-t border-stone-200 scroll-mt-28">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-green-soft text-brand-green-dark text-xs font-bold uppercase tracking-widest">
+              About Us
+            </span>
+            <h2 class="text-3xl sm:text-4xl text-navy-950 font-serif">
+              Meet Our Team
+            </h2>
+            <p class="text-base text-muted leading-relaxed">
+              Rooted in Old Town and North Central Florida, serving {SERVICE_MARKETS.primaryTitle} and all 67 Florida counties with personal, faith- and community-centered lending.
+            </p>
+          </div>
+          <a
+            href="/about"
+            class="inline-flex items-center gap-2 rounded-full bg-stone-100 hover:bg-navy-800 text-navy-900 hover:text-white border border-stone-300 hover:border-navy-800 font-bold px-6 py-3 text-sm transition-colors self-start sm:self-auto"
+          >
+            Full Story &amp; Florida Service Areas
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {TEAM_MEMBERS.map((member) => (
+            <article class="bg-stone-50 rounded-3xl border border-stone-200 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col">
+              <div class="grid grid-cols-1 sm:grid-cols-12 flex-1">
+                <div class="sm:col-span-5 bg-stone-200 aspect-[4/5] sm:aspect-auto">
+                  <img
+                    src={member.image}
+                    alt={member.imageAlt}
+                    width="520"
+                    height="650"
+                    class="w-full h-full object-cover object-top"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-brand-green-dark bg-brand-green-soft px-2.5 py-1 rounded-full">
+                        {member.role}
+                      </span>
+                      {member.nmls && (
+                        <span class="text-[11px] font-bold text-navy-800 bg-navy-100 px-2.5 py-1 rounded-full">
+                          NMLS #{member.nmls}
+                        </span>
+                      )}
+                    </div>
+                    <h3 class="text-2xl font-serif text-navy-950">{member.name}</h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                      {member.bio[0]}
+                    </p>
+                    <p class="text-sm text-muted leading-relaxed">
+                      {member.bio[1]}
+                    </p>
+                  </div>
+
+                  <div class="pt-4 border-t border-stone-200/80 flex flex-wrap items-center gap-2.5 text-xs font-bold">
+                    <a
+                      href={member.phoneHref}
+                      class="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-brand-green-soft text-navy-900 border border-stone-300 px-3.5 py-2 transition-colors"
+                    >
+                      {member.phoneDisplay}
+                    </a>
+                    <a
+                      href={member.emailHref}
+                      class="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-brand-green-soft text-navy-800 border border-stone-300 px-3.5 py-2 transition-colors break-all"
+                    >
+                      {member.email}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </div>
@@ -352,6 +461,118 @@ import { LOAN_OPTIONS, SITE } from '../data/site';
             We stay in close communication with you and your real estate team, working hard to keep your loan moving smoothly toward the closing table.
           </p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest From the Blog -->
+  {latestPosts.length > 0 && (
+    <section class="py-20 bg-white border-t border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-green-soft text-brand-green-dark text-xs font-bold uppercase tracking-widest">
+              Florida Mortgage Guides
+            </span>
+            <h2 class="text-3xl sm:text-4xl text-navy-950 font-serif">
+              Latest From Our Blog
+            </h2>
+            <p class="text-base text-muted leading-relaxed">
+              Practical answers on Florida down payment assistance, manufactured home loans, closing costs, and refinancing.
+            </p>
+          </div>
+          <a
+            href="/blog"
+            class="inline-flex items-center gap-2 rounded-full bg-stone-100 hover:bg-navy-800 text-navy-900 hover:text-white border border-stone-300 hover:border-navy-800 font-bold px-6 py-3 text-sm transition-colors self-start sm:self-auto"
+          >
+            View All Articles
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {latestPosts.map((post) => (
+            <article class="group bg-stone-50 rounded-2xl p-6 border border-stone-200 hover:border-brand-green/60 hover:bg-white hover:shadow-md transition-all flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold uppercase tracking-wider text-navy-800 bg-navy-100 px-2.5 py-1 rounded-full">
+                    {post.data.category}
+                  </span>
+                  <span class="text-muted font-bold">
+                    {estimateReadingTime(post.body)} min read
+                  </span>
+                </div>
+                <h3 class="text-xl font-serif text-navy-950 leading-snug">
+                  <a href={`/blog/${post.id}`} class="group-hover:text-navy-800 transition-colors">
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  {post.data.description}
+                </p>
+              </div>
+              <div class="pt-5 mt-5 border-t border-stone-200/80 flex items-center justify-between text-xs font-bold">
+                <time datetime={post.data.pubDate.toISOString()} class="text-muted">
+                  {formatBlogDate(post.data.pubDate)}
+                </time>
+                <a
+                  href={`/blog/${post.id}`}
+                  class="text-navy-800 hover:text-brand-green-dark transition-colors inline-flex items-center gap-1"
+                >
+                  Read Article <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Frequently Asked Florida Mortgage Questions -->
+  <section
+    id="faq"
+    aria-labelledby="home-faq-heading"
+    class="py-20 bg-stone-50 border-t border-stone-200 scroll-mt-24"
+  >
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="text-center space-y-3">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-navy-100 text-navy-900 text-xs font-bold uppercase tracking-widest">
+          Common Questions
+        </span>
+        <h2 id="home-faq-heading" class="text-3xl sm:text-4xl text-navy-950 font-serif">
+          Frequently Asked Florida Mortgage Questions
+        </h2>
+        <p class="text-base text-muted max-w-2xl mx-auto leading-relaxed">
+          Quick, straightforward answers on our North Central Florida &amp; statewide lending coverage, USDA rural loans, manufactured homes, and getting pre-qualified.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        {HOME_FAQS.map((faq, idx) => (
+          <details
+            name="home-faq"
+            open={idx === 0}
+            class="group bg-white rounded-2xl border border-stone-200 shadow-xs open:border-brand-green/60 transition-colors"
+          >
+            <summary class="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none font-serif text-base sm:text-lg text-navy-950 select-none [&::-webkit-details-marker]:hidden">
+              <span>{faq.question}</span>
+              <svg
+                class="w-5 h-5 text-brand-green-dark shrink-0 transition-transform duration-200 group-open:rotate-180"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.25"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </summary>
+            <div class="px-6 pb-5 pt-1 text-sm sm:text-base text-muted leading-relaxed border-t border-stone-100">
+              {faq.answer}
+            </div>
+          </details>
+        ))}
       </div>
     </div>
   </section>

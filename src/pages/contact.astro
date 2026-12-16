@@ -1,11 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LOAN_OPTIONS, SITE } from '../data/site';
+import { buildBreadcrumbSchema, SCHEMA_IDS } from '../utils/schema';
+
+const contactStructuredData = [
+  {
+    '@type': 'ContactPage',
+    '@id': `${SITE.url}/contact#webpage`,
+    url: `${SITE.url}/contact`,
+    name: `Contact — ${SITE.companyName}`,
+    isPartOf: { '@id': SCHEMA_IDS.website },
+    about: { '@id': SCHEMA_IDS.organization },
+    inLanguage: 'en-US',
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact' },
+  ]),
+];
 ---
 
 <BaseLayout
   title={`Contact — ${SITE.companyName}`}
   description="Contact Crossfire Mortgage Group LLC (NMLS #2898583) and Broker|Owner Meaghan Teckenbrock (NMLS #2269852). Call 352-210-1774 or email Meaghan@crossfiremortgage.com."
+  ogImage="/images/og/contact.png"
+  ogImageAlt="Contact Crossfire Mortgage Group LLC — Meaghan Teckenbrock, Broker | Owner"
+  extraStructuredData={contactStructuredData}
 >
   <section class="bg-gradient-to-b from-stone-200/75 to-stone-50 py-14 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -29,57 +49,118 @@ import { LOAN_OPTIONS, SITE } from '../data/site';
           </div>
 
           <!-- Get in Touch Card -->
-          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xs space-y-5">
-            <h3 class="text-2xl text-navy-950 font-serif">Get in Touch</h3>
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-2xl text-navy-950 font-serif">Get in Touch</h3>
+              <p class="text-xs font-bold text-muted">
+                {SITE.companyName} &middot; NMLS #{SITE.companyNmls}
+              </p>
+            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div class="space-y-1.5">
-                <p class="font-bold text-navy-950 text-base">{SITE.companyName}</p>
-                <p class="text-sm text-muted">NMLS #{SITE.companyNmls}</p>
-                <div class="pt-3 space-y-1">
+            <!-- Meaghan Teckenbrock -->
+            <div class="rounded-2xl bg-stone-50 p-5 border border-stone-200/80 space-y-4">
+              <div class="flex items-center gap-4">
+                <img
+                  src={SITE.brokerOwner.image}
+                  alt={SITE.brokerOwner.name}
+                  width="64"
+                  height="64"
+                  class="w-14 h-14 rounded-full object-cover object-top ring-2 ring-brand-green/60 shrink-0"
+                />
+                <div>
                   <p class="text-xs font-bold uppercase tracking-wider text-brand-green-dark">
-                    BROKER | OWNER: MEAGHAN TECKENBROCK
+                    {SITE.brokerOwner.role}
                   </p>
-                  <p class="text-sm font-mono text-navy-900">NMLS# {SITE.brokerOwner.nmls}</p>
+                  <p class="font-serif text-lg text-navy-950">{SITE.brokerOwner.name}</p>
+                  <p class="text-xs font-mono text-muted">NMLS #{SITE.brokerOwner.nmls}</p>
                 </div>
               </div>
-
-              <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
                   href={SITE.brokerOwner.phoneHref}
-                  class="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 hover:bg-brand-green-soft border border-stone-200 transition-colors"
+                  class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-brand-green-soft border border-stone-200 text-sm font-bold text-navy-950 transition-colors"
                 >
-                  <span class="w-9 h-9 rounded-full bg-navy-900 text-brand-green-bright flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-                    </svg>
-                  </span>
-                  <div>
-                    <span class="block text-xs font-bold text-muted uppercase">Phone</span>
-                    <span class="font-bold text-navy-950 text-sm">{SITE.brokerOwner.phoneDisplay}</span>
-                  </div>
+                  <svg class="w-4 h-4 text-brand-green-dark shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                  </svg>
+                  {SITE.brokerOwner.phoneDisplay}
                 </a>
-
                 <a
                   href={SITE.brokerOwner.emailHref}
-                  class="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 hover:bg-brand-green-soft border border-stone-200 transition-colors"
+                  class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-brand-green-soft border border-stone-200 text-sm font-bold text-navy-950 transition-colors min-w-0"
                 >
-                  <span class="w-9 h-9 rounded-full bg-navy-900 text-brand-green-bright flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                    </svg>
-                  </span>
-                  <div class="min-w-0">
-                    <span class="block text-xs font-bold text-muted uppercase">Email</span>
-                    <span class="font-bold text-navy-950 text-sm break-all">{SITE.brokerOwner.email}</span>
-                  </div>
+                  <svg class="w-4 h-4 text-brand-green-dark shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                  </svg>
+                  <span class="truncate">{SITE.brokerOwner.email}</span>
                 </a>
               </div>
             </div>
 
-            <p class="pt-3 border-t border-stone-100 text-sm font-bold text-navy-900">
-              {SITE.serviceArea}
-            </p>
+            <!-- Bradley Teckenbrock -->
+            <div class="rounded-2xl bg-stone-50 p-5 border border-stone-200/80 space-y-4">
+              <div class="flex items-center gap-4">
+                <img
+                  src={SITE.businessDevelopment.image}
+                  alt={SITE.businessDevelopment.name}
+                  width="64"
+                  height="64"
+                  class="w-14 h-14 rounded-full object-cover object-top ring-2 ring-navy-800/40 shrink-0"
+                />
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-brand-green-dark">
+                    {SITE.businessDevelopment.role}
+                  </p>
+                  <p class="font-serif text-lg text-navy-950">{SITE.businessDevelopment.name}</p>
+                  <p class="text-xs text-muted">Realtor &amp; Community Partnerships</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href={SITE.businessDevelopment.phoneHref}
+                  class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-brand-green-soft border border-stone-200 text-sm font-bold text-navy-950 transition-colors"
+                >
+                  <svg class="w-4 h-4 text-brand-green-dark shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                  </svg>
+                  {SITE.businessDevelopment.phoneDisplay}
+                </a>
+                <a
+                  href={SITE.businessDevelopment.emailHref}
+                  class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-brand-green-soft border border-stone-200 text-sm font-bold text-navy-950 transition-colors min-w-0"
+                >
+                  <svg class="w-4 h-4 text-brand-green-dark shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                  </svg>
+                  <span class="truncate">{SITE.businessDevelopment.email}</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+              <div>
+                <p class="font-bold text-navy-900">{SITE.location}</p>
+                <p class="text-xs text-muted">{SITE.serviceArea}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <a
+                  href={SITE.social.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-navy-800 text-navy-900 hover:text-white text-xs font-bold transition-colors"
+                >
+                  Facebook
+                </a>
+                <a
+                  href={SITE.social.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-navy-800 text-navy-900 hover:text-white text-xs font-bold transition-colors"
+                >
+                  Instagram
+                </a>
+              </div>
+            </div>
           </div>
 
           <!-- Contact Form -->

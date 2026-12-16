@@ -1,0 +1,413 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { BLOG_CATEGORIES, estimateReadingTime, formatBlogDate } from '../../utils/blog';
+import { buildBreadcrumbSchema, SCHEMA_IDS } from '../../utils/schema';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const featuredPost = allPosts.find((post) => post.data.featured) ?? allPosts[0];
+const remainingPosts = featuredPost
+  ? allPosts.filter((post) => post.id !== featuredPost.id)
+  : allPosts;
+
+const categoryCounts = new Map<string, number>();
+categoryCounts.set('All Articles', allPosts.length);
+for (const post of allPosts) {
+  categoryCounts.set(post.data.category, (categoryCounts.get(post.data.category) ?? 0) + 1);
+}
+
+const blogStructuredData = [
+  {
+    '@type': 'Blog',
+    '@id': `${SITE.url}/blog#blog`,
+    url: `${SITE.url}/blog`,
+    name: `The Crossfire Mortgage Blog — ${SITE.companyName}`,
+    description:
+      'Local mortgage insights for Old Town, the Suwannee Valley, Florida’s Nature Coast, Gainesville, Ocala, and homebuyers across Florida.',
+    inLanguage: 'en-US',
+    publisher: { '@id': SCHEMA_IDS.organization },
+    blogPost: allPosts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.description,
+      url: `${SITE.url}/blog/${post.id}`,
+      image: `${SITE.url}/images/og/blog/${post.id}.png`,
+      datePublished: post.data.pubDate.toISOString(),
+      author: { '@id': SCHEMA_IDS.broker },
+    })),
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+  ]),
+];
+---
+
+<BaseLayout
+  title={`Florida Mortgage Blog — ${SITE.companyName}`}
+  description="Plain-English Florida mortgage guides from Crossfire Mortgage Group LLC covering down payment assistance, manufactured home financing, FHA/VA/USDA/Conventional loans, and refinancing."
+  ogImage="/images/og/blog.png"
+  ogImageAlt="The Crossfire Mortgage Blog — North Central Florida and Statewide Mortgage Guides"
+  extraStructuredData={blogStructuredData}
+>
+  <!-- Page Header -->
+  <section class="bg-gradient-to-b from-stone-200/75 to-stone-50 border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center space-y-5">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-stone-300 text-xs font-bold uppercase tracking-widest text-navy-900">
+        <span class="w-2 h-2 rounded-full bg-brand-green" aria-hidden="true"></span>
+        North Central Florida &amp; Statewide Mortgage Guides
+      </span>
+      <h1 class="text-4xl sm:text-5xl text-navy-950 font-serif">
+        The Crossfire Mortgage Blog
+      </h1>
+      <p class="text-base sm:text-lg text-muted max-w-3xl mx-auto leading-relaxed">
+        Local mortgage insights for Old Town, the Suwannee Valley, Florida&rsquo;s Nature Coast, Gainesville, Ocala, and homebuyers across Florida—covering USDA rural loans, waterfront flood zones, manufactured homes, construction, and refinancing.
+      </p>
+
+      <!-- Search & Category Filter Controls -->
+      <search class="pt-4 max-w-4xl mx-auto space-y-4">
+        <div class="relative max-w-xl mx-auto">
+          <label for="blog-search-input" class="sr-only">Search articles</label>
+          <svg
+            class="w-5 h-5 text-muted pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input
+            id="blog-search-input"
+            type="search"
+            placeholder="Search topics (e.g., USDA, Suwannee, Ocala, Gainesville, single-wide, flood)..."
+            class="w-full rounded-full bg-white border border-stone-300 pl-12 pr-5 py-3 text-sm sm:text-base text-ink placeholder:text-muted/75 shadow-xs focus:border-brand-green"
+          />
+        </div>
+
+        <div
+          class="flex flex-wrap items-center justify-center gap-2.5"
+          role="group"
+          aria-label="Filter articles by category"
+        >
+          {BLOG_CATEGORIES.map((category) => {
+            const count = categoryCounts.get(category) ?? 0;
+            const isDefault = category === 'All Articles';
+            return (
+              <button
+                type="button"
+                data-category={category}
+                aria-pressed={isDefault ? 'true' : 'false'}
+                class:list={[
+                  'blog-filter-btn px-4 sm:px-5 py-2 rounded-full text-sm font-bold border transition-all cursor-pointer inline-flex items-center gap-2',
+                  isDefault
+                    ? 'bg-navy-800 text-white border-navy-800 shadow-sm'
+                    : 'bg-white text-navy-900 border-stone-300 hover:border-navy-800',
+                ]}
+              >
+                <span>{category}</span>
+                <span
+                  class:list={[
+                    'blog-filter-count text-xs px-2 py-0.5 rounded-full',
+                    isDefault ? 'bg-white/20 text-white' : 'bg-stone-100 text-muted',
+                  ]}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p id="blog-results-status" class="text-xs text-muted" aria-live="polite">
+          Showing all {allPosts.length} articles
+        </p>
+      </search>
+    </div>
+  </section>
+
+  <!-- Articles Section -->
+  <section class="py-14 sm:py-20 bg-stone-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <!-- Featured Article Spotlight -->
+      {featuredPost && (
+        <article
+          data-blog-card
+          data-featured="true"
+          data-category={featuredPost.data.category}
+          data-search={`${featuredPost.data.title} ${featuredPost.data.description} ${featuredPost.data.category} ${featuredPost.data.tags.join(' ')}`.toLowerCase()}
+          class="group bg-white rounded-3xl border border-stone-200 shadow-sm hover:shadow-lg transition-all overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+        >
+          <div class="lg:col-span-5 bg-navy-950 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+            <div
+              class="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-brand-green/20 blur-3xl"
+              aria-hidden="true"
+            ></div>
+            <div class="relative space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-green text-white text-xs font-bold uppercase tracking-wider">
+                  Featured Guide
+                </span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-white/90 text-xs font-bold uppercase tracking-wider">
+                  {featuredPost.data.category}
+                </span>
+              </div>
+              <p class="font-serif text-2xl sm:text-3xl leading-snug text-white">
+                {featuredPost.data.title}
+              </p>
+            </div>
+            <div class="relative pt-8 mt-6 border-t border-white/15 flex items-center justify-between text-xs text-white/80">
+              <span>By {featuredPost.data.author}</span>
+              <span>{estimateReadingTime(featuredPost.body)} min read</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-muted">
+                <time datetime={featuredPost.data.pubDate.toISOString()}>
+                  {formatBlogDate(featuredPost.data.pubDate)}
+                </time>
+                <span aria-hidden="true">&middot;</span>
+                <span>{estimateReadingTime(featuredPost.body)} min read</span>
+              </div>
+
+              <h2 class="text-2xl sm:text-3xl font-serif text-navy-950 leading-snug">
+                <a
+                  href={`/blog/${featuredPost.id}`}
+                  class="hover:text-navy-800 transition-colors"
+                >
+                  {featuredPost.data.title}
+                </a>
+              </h2>
+
+              <p class="text-base text-muted leading-relaxed">
+                {featuredPost.data.description}
+              </p>
+
+              {featuredPost.data.tags.length > 0 && (
+                <ul class="flex flex-wrap gap-2 pt-1" aria-label="Article topics">
+                  {featuredPost.data.tags.map((tag) => (
+                    <li class="text-xs font-bold text-navy-800 bg-navy-100/80 px-3 py-1 rounded-full">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div class="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+              <a
+                href={`/blog/${featuredPost.id}`}
+                class="inline-flex items-center gap-2 rounded-full bg-navy-800 hover:bg-navy-950 text-white text-sm font-bold px-6 py-3 transition-colors"
+              >
+                Read Featured Guide
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <span class="text-xs text-muted">
+                {featuredPost.data.author} &middot; {featuredPost.data.authorRole}
+              </span>
+            </div>
+          </div>
+        </article>
+      )}
+
+      <!-- Article Grid -->
+      <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-7">
+        {remainingPosts.map((post) => {
+          const readingTime = estimateReadingTime(post.body);
+          return (
+            <article
+              data-blog-card
+              data-category={post.data.category}
+              data-search={`${post.data.title} ${post.data.description} ${post.data.category} ${post.data.tags.join(' ')}`.toLowerCase()}
+              class="group bg-white rounded-3xl p-7 border border-stone-200 shadow-xs hover:shadow-md hover:border-brand-green/60 transition-all flex flex-col justify-between"
+            >
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-navy-800 bg-navy-100 px-3 py-1 rounded-full">
+                    {post.data.category}
+                  </span>
+                  <span class="text-xs font-bold text-muted">
+                    {readingTime} min read
+                  </span>
+                </div>
+
+                <h2 class="text-xl sm:text-2xl font-serif text-navy-950 leading-snug">
+                  <a
+                    href={`/blog/${post.id}`}
+                    class="group-hover:text-navy-800 transition-colors"
+                  >
+                    {post.data.title}
+                  </a>
+                </h2>
+
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                  {post.data.description}
+                </p>
+
+                {post.data.tags.length > 0 && (
+                  <ul class="flex flex-wrap gap-1.5 pt-1" aria-label="Article topics">
+                    {post.data.tags.slice(0, 3).map((tag) => (
+                      <li class="text-[11px] font-bold text-brand-green-dark bg-brand-green-soft px-2.5 py-0.5 rounded-full">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div class="pt-5 mt-6 border-t border-stone-100 flex items-center justify-between gap-3 text-sm">
+                <time
+                  datetime={post.data.pubDate.toISOString()}
+                  class="text-xs text-muted font-bold"
+                >
+                  {formatBlogDate(post.data.pubDate)}
+                </time>
+                <a
+                  href={`/blog/${post.id}`}
+                  class="font-bold text-navy-800 hover:text-brand-green-dark transition-colors inline-flex items-center gap-1"
+                >
+                  Read Article
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Empty Filter State -->
+      <div
+        id="blog-empty-state"
+        class="hidden text-center bg-white rounded-3xl border border-stone-200 p-10 max-w-xl mx-auto space-y-4"
+      >
+        <h2 class="text-2xl font-serif text-navy-950">No matching articles found</h2>
+        <p class="text-sm text-muted leading-relaxed">
+          Try clearing your search term or switching back to all Florida mortgage guides.
+        </p>
+        <button
+          type="button"
+          id="blog-reset-filters"
+          class="inline-flex items-center justify-center rounded-full bg-navy-800 hover:bg-navy-950 text-white text-sm font-bold px-6 py-2.5 transition-colors cursor-pointer"
+        >
+          Show All Articles
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Band -->
+  <section class="bg-navy-950 text-white">
+    <div class="h-1 w-full crossfire-accent-rule" aria-hidden="true"></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5">
+      <p class="text-xs font-bold uppercase tracking-widest text-brand-green-bright">
+        Have a Question About Your Specific Scenario?
+      </p>
+      <h2 class="text-3xl font-serif">Talk Directly With a Local Florida Mortgage Broker</h2>
+      <p class="text-white/80 text-base leading-relaxed">
+        Articles are a great place to start, and real numbers tailored to your property and goals make the decision clear. Connect with{' '}
+        <strong class="text-white">{SITE.brokerOwner.name}</strong> ({SITE.brokerOwner.role}, NMLS #{SITE.brokerOwner.nmls}) today.
+      </p>
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a
+          href={SITE.applyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto rounded-full bg-brand-green hover:bg-brand-green-dark text-white font-bold px-8 py-3.5 transition-colors"
+        >
+          Get Pre-Qualified Online
+        </a>
+        <a
+          href="/contact"
+          class="w-full sm:w-auto rounded-full bg-white/10 hover:bg-white/20 text-white font-bold px-8 py-3.5 border border-white/20 transition-colors"
+        >
+          Send Us a Question
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('blog-search-input') as HTMLInputElement | null;
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('.blog-filter-btn');
+  const cards = document.querySelectorAll<HTMLElement>('[data-blog-card]');
+  const emptyState = document.getElementById('blog-empty-state');
+  const resetBtn = document.getElementById('blog-reset-filters');
+  const statusEl = document.getElementById('blog-results-status');
+
+  let activeCategory = 'All Articles';
+
+  function applyFilters() {
+    const query = (searchInput?.value ?? '').trim().toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const cardCategory = card.dataset.category ?? '';
+      const haystack = card.dataset.search ?? '';
+      const matchesCategory = activeCategory === 'All Articles' || cardCategory === activeCategory;
+      const matchesQuery = !query || haystack.includes(query);
+      const visible = matchesCategory && matchesQuery;
+
+      card.classList.toggle('hidden', !visible);
+      if (visible) visibleCount += 1;
+    });
+
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    if (statusEl) {
+      if (activeCategory === 'All Articles' && !query) {
+        statusEl.textContent = `Showing all ${cards.length} articles`;
+      } else {
+        const noun = visibleCount === 1 ? 'article' : 'articles';
+        statusEl.textContent = `Showing ${visibleCount} ${noun}`;
+      }
+    }
+  }
+
+  function setCategory(nextCategory: string) {
+    activeCategory = nextCategory;
+    filterButtons.forEach((btn) => {
+      const active = (btn.dataset.category ?? '') === activeCategory;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('bg-navy-800', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('border-navy-800', active);
+      btn.classList.toggle('shadow-sm', active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('text-navy-900', !active);
+      btn.classList.toggle('border-stone-300', !active);
+
+      const countBadge = btn.querySelector('.blog-filter-count');
+      if (countBadge) {
+        countBadge.classList.toggle('bg-white/20', active);
+        countBadge.classList.toggle('text-white', active);
+        countBadge.classList.toggle('bg-stone-100', !active);
+        countBadge.classList.toggle('text-muted', !active);
+      }
+    });
+    applyFilters();
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setCategory(btn.dataset.category ?? 'All Articles');
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+
+  resetBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    setCategory('All Articles');
+    searchInput?.focus();
+  });
+</script>

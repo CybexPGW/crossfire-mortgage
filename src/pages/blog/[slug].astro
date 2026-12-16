@@ -1,0 +1,368 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOAN_OPTIONS, SITE } from '../../data/site';
+import { estimateReadingTime, formatBlogDate } from '../../utils/blog';
+import { buildBreadcrumbSchema, SCHEMA_IDS } from '../../utils/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const readingTime = estimateReadingTime(post.body);
+const tocHeadings = headings.filter((h) => h.depth === 2);
+
+const relatedLoan = post.data.relatedLoanId
+  ? LOAN_OPTIONS.find((option) => option.id === post.data.relatedLoanId)
+  : undefined;
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const relatedPosts = allPosts
+  .filter((candidate) => candidate.id !== post.id)
+  .sort((a, b) => {
+    const aSame = a.data.category === post.data.category ? 1 : 0;
+    const bSame = b.data.category === post.data.category ? 1 : 0;
+    if (aSame !== bSame) return bSame - aSame;
+    return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+  })
+  .slice(0, 3);
+
+const articleUrl = new URL(`/blog/${post.id}`, SITE.url).toString();
+const articleOgImage = `/images/og/blog/${post.id}.png`;
+const articleOgImageUrl = new URL(articleOgImage, SITE.url).toString();
+const wordCount = (post.body ?? '')
+  .replace(/[#>*_`[\]()\-|]/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean).length;
+
+const articleStructuredData = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${articleUrl}#article`,
+    headline: post.data.title,
+    description: post.data.description,
+    image: articleOgImageUrl,
+    datePublished: post.data.pubDate.toISOString(),
+    ...(post.data.updatedDate ? { dateModified: post.data.updatedDate.toISOString() } : {}),
+    inLanguage: 'en-US',
+    articleSection: post.data.category,
+    keywords: post.data.tags.join(', '),
+    wordCount,
+    timeRequired: `PT${readingTime}M`,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': articleUrl,
+    },
+    isPartOf: { '@id': `${SITE.url}/blog#blog` },
+    author: { '@id': SCHEMA_IDS.broker },
+    publisher: { '@id': SCHEMA_IDS.organization },
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+    { name: post.data.title, path: `/blog/${post.id}` },
+  ]),
+];
+---
+
+<BaseLayout
+  title={`${post.data.title} — ${SITE.companyName}`}
+  description={post.data.description}
+  canonicalPath={`/blog/${post.id}`}
+  ogType="article"
+  ogImage={articleOgImage}
+  ogImageAlt={post.data.title}
+  publishedTime={post.data.pubDate.toISOString()}
+  updatedTime={post.data.updatedDate?.toISOString()}
+  articleAuthor={post.data.author}
+  articleSection={post.data.category}
+  articleTags={post.data.tags}
+  extraStructuredData={articleStructuredData}
+>
+  <!-- Decorative scroll-driven reading progress bar -->
+  <div id="reading-progress" class="reading-progress-bar"></div>
+
+  <!-- Article Header -->
+  <section class="bg-gradient-to-b from-stone-200/75 to-stone-50 border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted">
+          <li>
+            <a href="/" class="hover:text-navy-900 transition-colors">Home</a>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <a href="/blog" class="hover:text-navy-900 transition-colors">Blog</a>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li class="text-navy-900 font-bold truncate max-w-xs sm:max-w-md" aria-current="page">
+            {post.data.title}
+          </li>
+        </ol>
+      </nav>
+
+      <div class="max-w-4xl space-y-5">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-navy-100 text-navy-900 text-xs font-bold uppercase tracking-wider">
+            {post.data.category}
+          </span>
+          <span class="text-xs sm:text-sm text-muted font-bold">
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formatBlogDate(post.data.pubDate)}
+            </time>
+          </span>
+          <span class="text-stone-400" aria-hidden="true">&middot;</span>
+          <span class="text-xs sm:text-sm text-muted font-bold">
+            {readingTime} min read
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.18] text-navy-950 font-serif">
+          {post.data.title}
+        </h1>
+
+        <p class="text-base sm:text-lg text-muted leading-relaxed max-w-3xl">
+          {post.data.description}
+        </p>
+
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-stone-300/70">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-11 h-11 rounded-full bg-navy-900 text-brand-green-bright font-serif font-bold flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              MT
+            </div>
+            <div>
+              <p class="text-sm font-bold text-navy-950">{post.data.author}</p>
+              <p class="text-xs text-muted">{post.data.authorRole}</p>
+            </div>
+          </div>
+
+          {post.data.tags.length > 0 && (
+            <ul class="flex flex-wrap gap-2" aria-label="Article tags">
+              {post.data.tags.map((tag) => (
+                <li class="text-xs font-bold text-brand-green-dark bg-brand-green-soft px-3 py-1 rounded-full">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content + Sidebar -->
+  <section class="py-12 sm:py-16 bg-stone-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Article Body -->
+        <article class="lg:col-span-8 bg-white rounded-3xl border border-stone-200 shadow-xs p-6 sm:p-10 lg:p-12">
+          <div class="blog-prose">
+            <Content />
+          </div>
+
+          <!-- Educational Mortgage Disclosure -->
+          <div class="mt-10 pt-6 border-t border-stone-200 rounded-2xl bg-stone-50 p-5 text-xs text-muted leading-relaxed space-y-1.5">
+            <p class="font-bold text-navy-900 uppercase tracking-wider text-[11px]">
+              Informational Notice
+            </p>
+            <p>
+              This article is provided by {SITE.companyName} (Company NMLS #{SITE.companyNmls}) for general educational purposes only and is not a commitment to lend, a guarantee of program eligibility, or tax/legal advice. Loan programs, guidelines, and Florida assistance availability are subject to change and borrower/property qualification. Equal Housing Opportunity.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+            <a
+              href="/blog"
+              class="inline-flex items-center gap-2 text-sm font-bold text-navy-800 hover:text-brand-green-dark transition-colors"
+            >
+              <span aria-hidden="true">&larr;</span>
+              Back to All Articles
+            </a>
+            <a
+              href="/#calculator"
+              class="inline-flex items-center gap-2 text-sm font-bold text-brand-green-dark hover:underline underline-offset-4"
+            >
+              Estimate Your Payment
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Sticky Sidebar -->
+        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-36">
+          {tocHeadings.length > 0 && (
+            <nav
+              aria-label="In this article"
+              class="bg-white rounded-2xl border border-stone-200 p-6 space-y-3"
+            >
+              <h2 class="text-base font-serif text-navy-950">In This Article</h2>
+              <ul class="space-y-2 text-sm">
+                {tocHeadings.map((heading) => (
+                  <li>
+                    <a
+                      href={`#${heading.slug}`}
+                      class="text-muted hover:text-navy-900 hover:underline underline-offset-4 transition-colors block leading-snug"
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {relatedLoan && (
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-brand-green-soft text-brand-green-dark text-xs font-bold uppercase tracking-wider">
+                Related Loan Option
+              </span>
+              <h2 class="text-xl font-serif text-navy-950 leading-snug">
+                {relatedLoan.title}
+              </h2>
+              <p class="text-sm text-muted leading-relaxed">
+                {relatedLoan.summary}
+              </p>
+              <div class="flex flex-col gap-2.5 pt-1">
+                <a
+                  href={`/loan-options#${relatedLoan.id}`}
+                  class="inline-flex items-center justify-center gap-2 rounded-full bg-stone-100 hover:bg-brand-green-soft text-navy-900 text-sm font-bold px-5 py-2.5 border border-stone-200 transition-colors"
+                >
+                  View Program Details
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a
+                  href={`/contact?loan=${encodeURIComponent(relatedLoan.title)}`}
+                  class="inline-flex items-center justify-center rounded-full bg-white hover:bg-stone-100 text-navy-800 text-sm font-bold px-5 py-2.5 border border-navy-800/25 transition-colors"
+                >
+                  Ask About This Program
+                </a>
+              </div>
+            </div>
+          )}
+
+          <!-- Broker CTA Card -->
+          <div class="bg-navy-950 text-white rounded-2xl p-6 space-y-4 shadow-md">
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-green-bright">
+              {SITE.tagline}
+            </p>
+            <h2 class="text-xl font-serif text-white leading-snug">
+              Ready to Run Your Real Florida Numbers?
+            </h2>
+            <p class="text-sm text-white/80 leading-relaxed">
+              Speak directly with <strong class="text-white">{SITE.brokerOwner.name}</strong> ({SITE.brokerOwner.role}, NMLS #{SITE.brokerOwner.nmls}) for personalized financing options.
+            </p>
+            <div class="space-y-2.5 pt-1">
+              <a
+                href={SITE.applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-center gap-2 w-full rounded-full bg-brand-green hover:bg-brand-green-dark text-white text-sm font-bold py-3 px-5 transition-colors"
+              >
+                Apply Now Online
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a
+                href={SITE.brokerOwner.phoneHref}
+                class="flex items-center justify-center gap-2 w-full rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold py-3 px-5 border border-white/20 transition-colors"
+              >
+                Call {SITE.brokerOwner.phoneDisplay}
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Articles -->
+  {relatedPosts.length > 0 && (
+    <section class="py-16 bg-white border-t border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-2">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-navy-100 text-navy-900 text-xs font-bold uppercase tracking-widest">
+              Keep Reading
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-serif text-navy-950">
+              More Florida Mortgage Guides
+            </h2>
+          </div>
+          <a
+            href="/blog"
+            class="text-sm font-bold text-navy-800 hover:text-brand-green-dark transition-colors inline-flex items-center gap-1"
+          >
+            View All Articles
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {relatedPosts.map((item) => (
+            <article class="group bg-stone-50 rounded-2xl p-6 border border-stone-200 hover:border-brand-green/60 hover:bg-white transition-all flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold uppercase tracking-wider text-navy-800 bg-navy-100 px-2.5 py-1 rounded-full">
+                    {item.data.category}
+                  </span>
+                  <span class="text-muted font-bold">
+                    {estimateReadingTime(item.body)} min read
+                  </span>
+                </div>
+                <h3 class="text-lg font-serif text-navy-950 leading-snug">
+                  <a href={`/blog/${item.id}`} class="group-hover:text-navy-800 transition-colors">
+                    {item.data.title}
+                  </a>
+                </h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  {item.data.description}
+                </p>
+              </div>
+              <div class="pt-4 mt-4 border-t border-stone-200/70 flex items-center justify-between text-xs font-bold">
+                <time datetime={item.data.pubDate.toISOString()} class="text-muted">
+                  {formatBlogDate(item.data.pubDate)}
+                </time>
+                <a
+                  href={`/blog/${item.id}`}
+                  class="text-navy-800 hover:text-brand-green-dark transition-colors inline-flex items-center gap-1"
+                >
+                  Read <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion && !CSS.supports('animation-timeline', 'scroll()')) {
+    const progressEl = document.getElementById('reading-progress');
+    if (progressEl) {
+      const updateProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+        progressEl.style.transform = `scaleX(${ratio})`;
+      };
+      updateProgress();
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress, { passive: true });
+    }
+  }
+</script>

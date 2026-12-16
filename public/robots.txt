@@ -1,4 +1,41 @@
+# Robots & AI Search Crawler Policy for Crossfire Mortgage Group LLC
+# Machine-readable site summaries for AI assistants:
+#   https://www.crossfiremortgage.com/llms.txt
+#   https://www.crossfiremortgage.com/llms-full.txt
+
 User-agent: *
+Allow: /
+Disallow: /api/
+
+# Explicitly welcome major search and AI retrieval crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://www.crossfiremortgage.com/sitemap-index.xml

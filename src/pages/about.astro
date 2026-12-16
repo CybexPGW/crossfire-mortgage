@@ -1,0 +1,297 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SERVICE_MARKETS, SITE, TEAM_MEMBERS } from '../data/site';
+import { buildBreadcrumbSchema, SCHEMA_IDS } from '../utils/schema';
+
+const aboutStructuredData = [
+  {
+    '@type': 'AboutPage',
+    '@id': `${SITE.url}/about#webpage`,
+    url: `${SITE.url}/about`,
+    name: `About Us — ${SITE.companyName}`,
+    isPartOf: { '@id': SCHEMA_IDS.website },
+    about: { '@id': SCHEMA_IDS.organization },
+    mainEntity: [
+      { '@id': SCHEMA_IDS.broker },
+      { '@id': SCHEMA_IDS.businessDev },
+    ],
+    inLanguage: 'en-US',
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'About Us', path: '/about' },
+  ]),
+];
+---
+
+<BaseLayout
+  title={`About Us — ${SITE.companyName}`}
+  description="Meet Meaghan Teckenbrock (Broker & Owner, NMLS #2269852) and Bradley Teckenbrock (Business Development) at Crossfire Mortgage Group LLC — locally owned in Old Town, serving North Central Florida, Florida's Nature Coast, and all 67 Florida counties."
+  extraStructuredData={aboutStructuredData}
+>
+  <!-- Editorial Hero -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-stone-200/75 via-stone-100/70 to-stone-50 border-b border-stone-200">
+    <div
+      class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-brand-green/10 blur-3xl"
+      aria-hidden="true"
+    ></div>
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center space-y-5">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white border border-stone-300 shadow-xs text-xs font-bold tracking-widest uppercase text-navy-900">
+        <span class="w-2 h-2 rounded-full bg-brand-green"></span>
+        Locally Owned
+        <span class="text-stone-300">|</span>
+        Client Focused
+        <span class="text-stone-300">|</span>
+        Lasting Relationships
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl text-navy-950 font-serif leading-tight">
+        About Crossfire Mortgage Group
+      </h1>
+
+      <p class="text-lg sm:text-xl text-ink/90 max-w-3xl mx-auto leading-relaxed">
+        Rooted in North Central Florida and built on family, faith, and community&mdash;bringing personalized, honest mortgage lending to homebuyers and homeowners across all 67 Florida counties.
+      </p>
+
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-bold text-navy-900">
+        <span>Company NMLS #{SITE.companyNmls}</span>
+        <span class="text-stone-300">&middot;</span>
+        <span>{SITE.location}</span>
+        <span class="text-stone-300">&middot;</span>
+        <span>All 67 Florida Counties</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Meet Our Team (With Portraits) -->
+  <section id="team" class="py-16 sm:py-24 bg-white border-b border-stone-200 scroll-mt-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center space-y-3 mb-14">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-green-soft text-brand-green-dark text-xs font-bold uppercase tracking-widest">
+          Meet Our Team
+        </span>
+        <h2 class="text-3xl sm:text-4xl text-navy-950 font-serif">
+          The People Behind Your Loan
+        </h2>
+        <p class="text-base text-muted leading-relaxed">
+          When you work with Crossfire Mortgage Group, you&rsquo;re never just a loan number&mdash;you&rsquo;re a neighbor, a family, and a future homeowner working directly with people who care.
+        </p>
+      </div>
+
+      <div class="space-y-10">
+        {TEAM_MEMBERS.map((member, index) => (
+          <article
+            id={member.id}
+            class="bg-stone-50 rounded-3xl border border-stone-200 shadow-sm overflow-hidden scroll-mt-28"
+          >
+            <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <!-- Portrait -->
+              <div
+                class:list={[
+                  'lg:col-span-5 relative bg-stone-200 min-h-[340px] sm:min-h-[420px] lg:min-h-[460px]',
+                  index % 2 === 1 ? 'lg:order-2' : '',
+                ]}
+              >
+                <img
+                  src={member.image}
+                  alt={member.imageAlt}
+                  width="800"
+                  height="960"
+                  class="w-full h-full object-cover object-top"
+                />
+                <div
+                  class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy-950/50 to-transparent lg:hidden"
+                  aria-hidden="true"
+                ></div>
+              </div>
+
+              <!-- Bio & Direct Contact -->
+              <div
+                class:list={[
+                  'lg:col-span-7 p-7 sm:p-10 lg:p-12 flex flex-col justify-between space-y-6',
+                  index % 2 === 1 ? 'lg:order-1' : '',
+                ]}
+              >
+                <div class="space-y-4">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-brand-green-soft text-brand-green-dark text-xs font-bold uppercase tracking-wider">
+                      {member.role}
+                    </span>
+                    {member.nmls && (
+                      <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-navy-100 text-navy-900 text-xs font-bold tracking-wide">
+                        NMLS #{member.nmls}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 class="text-3xl sm:text-4xl font-serif text-navy-950">
+                    {member.name}
+                  </h3>
+
+                  <div class="space-y-4 pt-1">
+                    {member.bio.map((paragraph) => (
+                      <p class="text-base text-muted leading-relaxed">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Direct Contact Buttons -->
+                <div class="pt-5 border-t border-stone-200 flex flex-wrap items-center gap-3">
+                  <a
+                    href={member.phoneHref}
+                    class="inline-flex items-center gap-2 rounded-full bg-navy-800 hover:bg-navy-950 text-white text-sm font-bold px-5 py-3 shadow-xs transition-colors"
+                  >
+                    <svg class="w-4 h-4 text-brand-green-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                    </svg>
+                    {member.phoneDisplay}
+                  </a>
+                  <a
+                    href={member.emailHref}
+                    class="inline-flex items-center gap-2 rounded-full bg-white hover:bg-brand-green-soft text-navy-900 border border-stone-300 text-sm font-bold px-5 py-3 transition-colors break-all"
+                  >
+                    <svg class="w-4 h-4 text-brand-green-dark shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                    </svg>
+                    {member.email}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Area & Communities We Serve -->
+  <section id="service-areas" class="py-16 sm:py-24 bg-stone-50 scroll-mt-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="max-w-3xl mx-auto text-center space-y-4">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-navy-100 text-navy-900 text-xs font-bold uppercase tracking-widest">
+          Local Roots &middot; Statewide Reach
+        </span>
+        <h2 class="text-3xl sm:text-4xl text-navy-950 font-serif">
+          Serving {SERVICE_MARKETS.primaryTitle} &amp; All of Florida
+        </h2>
+        <p class="text-base text-muted leading-relaxed">
+          Based in Old Town, Florida ({SITE.location}), we proudly serve neighbors across North Central Florida and the Nature Coast while holding licensing to assist buyers and homeowners across <strong>{SERVICE_MARKETS.serviceArea}</strong>
+        </p>
+
+        <!-- Geographic Focus Pills -->
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
+          {SERVICE_MARKETS.geographicFocus.map((area) => (
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-xs font-bold text-navy-900 shadow-2xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-green"></span>
+              {area}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- Primary Market 10 Counties Grid -->
+      <div class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-2xl font-serif text-navy-950">
+            Primary Market Counties &amp; Communities
+          </h3>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-green-dark">
+            North Central Florida &amp; Nature Coast
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {SERVICE_MARKETS.primaryCounties.map((market) => (
+            <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-2xs space-y-2">
+              <h4 class="text-base font-serif text-navy-950 border-b border-stone-100 pb-2">
+                {market.county}
+              </h4>
+              <p class="text-sm text-muted leading-relaxed">
+                {market.cities.join(', ')}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Secondary Market & Location Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-3xl p-7 sm:p-8 border border-stone-200 shadow-xs space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-green-dark">
+            Statewide Florida Coverage
+          </span>
+          <h3 class="text-2xl font-serif text-navy-950">
+            All 67 Florida Counties
+          </h3>
+          <p class="text-base text-muted leading-relaxed">
+            {SERVICE_MARKETS.secondaryMarket} Whether you&rsquo;re purchasing a rural homestead, a Nature Coast waterfront retreat, a manufactured home, or a residence anywhere in Florida, Crossfire Mortgage Group can help.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 bg-navy-950 text-white rounded-3xl p-7 sm:p-8 shadow-md space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-green-bright">
+            Mailing Address &amp; Social
+          </span>
+          <div class="space-y-1">
+            <p class="font-serif text-xl">{SITE.companyName}</p>
+            <p class="text-sm text-white/80">{SITE.location}</p>
+            <p class="text-xs text-white/60">Company NMLS #{SITE.companyNmls}</p>
+          </div>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a
+              href={SITE.social.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-brand-green text-white text-xs font-bold px-4 py-2 transition-colors"
+            >
+              Facebook
+            </a>
+            <a
+              href={SITE.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-brand-green text-white text-xs font-bold px-4 py-2 transition-colors"
+            >
+              Instagram
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Band -->
+  <section class="bg-navy-950 text-white">
+    <div class="h-1 w-full crossfire-accent-rule" aria-hidden="true"></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5">
+      <p class="text-xs font-bold uppercase tracking-widest text-brand-green-bright">
+        {SITE.tagline}
+      </p>
+      <h2 class="text-3xl sm:text-4xl font-serif">
+        Ready to Work With a Local Florida Team?
+      </h2>
+      <p class="text-white/80 text-base leading-relaxed">
+        Start your pre-qualification online or reach out directly to Meaghan or Bradley today.
+      </p>
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a
+          href={SITE.applyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-brand-green hover:bg-brand-green-dark text-white font-bold px-8 py-3.5 transition-colors"
+        >
+          Apply Now
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href="/contact"
+          class="w-full sm:w-auto rounded-full bg-white/10 hover:bg-white/20 text-white font-bold px-8 py-3.5 border border-white/20 transition-colors"
+        >
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
