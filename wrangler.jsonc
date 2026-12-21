@@ -8,6 +8,11 @@
   "assets": {
     "binding": "ASSETS"
   },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
   "routes": [
     {
       "pattern": "www.crossfiremortgage.com",
