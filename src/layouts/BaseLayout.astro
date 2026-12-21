@@ -38,8 +38,9 @@ const {
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
-const logoUrl = new URL('/images/crossfire-logo.png', SITE.url).toString();
-const ogImageUrl = new URL(ogImage, SITE.url).toString();
+const logoUrl = new URL('/images/crossfire-logo.png', SITE.ogBaseUrl).toString();
+const ogPageUrl = new URL(canonicalPath, SITE.ogBaseUrl).toString();
+const ogImageUrl = new URL(ogImage, SITE.ogBaseUrl).toString();
 
 const extraNodes = extraStructuredData
   ? Array.isArray(extraStructuredData)
@@ -70,6 +71,14 @@ const structuredData = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Google Tag Manager -->
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZFKJTXD"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+    <!-- End Google Tag Manager -->
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta
@@ -104,7 +113,7 @@ const structuredData = {
     <meta property="og:site_name" content={SITE.companyName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:url" content={ogPageUrl} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:secure_url" content={ogImageUrl} />
     <meta property="og:image:type" content="image/png" />
@@ -127,6 +136,16 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body class="min-h-screen flex flex-col bg-stone-50 text-ink selection:bg-brand-green/20 selection:text-navy-950">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-NZFKJTXD"
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-navy-900 focus:text-white focus:font-bold"
