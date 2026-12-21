@@ -31,6 +31,7 @@ export const SITE = {
   companyName: 'Crossfire Mortgage Group LLC',
   shortName: 'Crossfire Mortgage',
   url: 'https://www.crossfiremortgage.com',
+  ogBaseUrl: 'https://www.crossfiremortgage.com',
   tagline: "Let's Make Your Loan Happen",
   pillars: ['Locally Owned', 'Client Focused', 'Lasting Relationships'],
   companyNmls: '2898583',
@@ -158,12 +159,12 @@ export const SERVICE_MARKETS = {
 } as const;
 
 export const NAV_LINKS = [
-  { label: 'About Us', href: '/about' },
   { label: 'Loan Options', href: '/loan-options' },
   { label: 'Calculator', href: '/#calculator' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
   { label: 'Disclaimers', href: '/disclaimers' },
+  { label: 'About Us', href: '/about' },
 ] as const;
 
 export const LOAN_OPTIONS: LoanOption[] = [
