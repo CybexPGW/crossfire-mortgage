@@ -1,0 +1,23 @@
+{
+  "name": "Crossfire Mortgage Group LLC",
+  "short_name": "Crossfire Mortgage",
+  "description": "Locally owned Florida mortgage brokerage proudly serving homebuyers and homeowners across all 67 Florida counties. Company NMLS #2898583.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafaf7",
+  "theme_color": "#1a3150",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
